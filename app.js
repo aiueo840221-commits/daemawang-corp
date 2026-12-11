@@ -331,6 +331,14 @@
         setBadge('bad', '연결 안 됨');
         state.online = false;
         toast('열쇠가 맞지 않아요. 회사에서 받은 링크로 다시 열어 주세요.', 3600);
+        if (!Object.keys(state.data.members).length) {
+          showGate();
+          var ge = $('#gateError');
+          if (ge) {
+            ge.textContent = '열쇠가 맞지 않아요. 링크를 다시 확인하거나 아래 값을 고쳐 주세요.';
+            ge.hidden = false;
+          }
+        }
         return;
       }
       if (failed && tasks && tasks.__error && !state.lastSync) {
