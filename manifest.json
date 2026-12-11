@@ -1,0 +1,19 @@
+{
+  "name": "(주)대마왕컴퍼니 — 사내 업무 시스템",
+  "short_name": "대마왕컴퍼니",
+  "description": "업무 보드, 회장 결재함, 조직도·직급, 공지·회의실을 한 곳에서 보는 사내 업무 시스템.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#12182b",
+  "theme_color": "#12182b",
+  "categories": ["productivity", "business"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
