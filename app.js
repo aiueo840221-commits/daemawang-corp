@@ -1166,6 +1166,7 @@
       state.role = b.dataset.role;
       store(LS.role, state.role);
       $('#roleMenu').hidden = true;
+      $('#roleBtn').setAttribute('aria-expanded', 'false');
       renderRoleChip();
       renderAll();
       toast(roleName() + '(으)로 보고 있어요');
