@@ -710,7 +710,7 @@
   /* ============ 쓰기 동작 ============ */
   function setStatus(id, to, extra) {
     var t = state.data.tasks[id];
-    if (!t) return Promise.resolve();
+    if (!t) return Promise.resolve(false);
     var patch = Object.assign({ status: to, updatedAt: nowIso() }, extra || {});
     if (to === 'done') patch.doneAt = nowIso();
     return apiPatch('tasks/' + id, patch).then(function () {
@@ -719,8 +719,10 @@
       return loadData({ silent: true });
     }).then(function () {
       if (state.detailId === id) renderDetail();
+      return true;
     }).catch(function (e) {
       toast('저장이 안 됐어요: ' + (e.message || e), 3200);
+      return false;
     });
   }
 
@@ -731,8 +733,8 @@
       var ok = window.confirm('지금은 회장 역할이 아니에요.\n회장 결재는 회장님만 하는 게 원칙인데, 그래도 승인할까요?');
       if (!ok) return;
     }
-    setStatus(id, 'done', { approvedBy: roleName(), reviewNote: t.reviewNote || '' }).then(function () {
-      toast('승인 완료! 수고했어요 👑', 3000);
+    setStatus(id, 'done', { approvedBy: roleName(), approvedAt: nowIso() }).then(function (ok) {
+      if (ok) toast('승인 완료! 수고했어요 👑', 3000);
     });
   }
 
@@ -1017,6 +1019,10 @@
       '상태값은 todo(오늘 할 일) / doing(하는 중) / review(사장 검수) / approval(회장 결재) / done(완료) 다섯 개만 씁니다.';
   }
 
+  function memberIdList() {
+    return membersArray().map(function (m) { return m.name + '=' + m.id; }).join(', ');
+  }
+
   function aiGuide() {
     var m = currentMember();
     return '🤖 (주)대마왕컴퍼니 사내 시스템 — AI 직원용 연동 안내\n' +
@@ -1025,7 +1031,8 @@
       '(끝에 .json 을 붙여서 부릅니다. 요청 본문은 UTF-8 JSON, Content-Type: application/json)\n\n' +
       '■ 1. 전체 업무 보기\nGET ' + baseUrl() + '/tasks.json\n\n' +
       '■ 2. 업무 하나 보기\nGET ' + baseUrl() + '/tasks/{업무ID}.json\n\n' +
-      '■ 3. 새 업무 등록\nPOST ' + baseUrl() + '/tasks.json\n{"title":"하루일본 45호 오사카 릴스","assignee":"아이","channel":"인스타","note":"3컷 구성, 자막 포함","priority":"보통","status":"todo","createdAt":"2026-12-11T22:10:00+09:00"}\n\n' +
+      '■ 3. 새 업무 등록\nPOST ' + baseUrl() + '/tasks.json\n{"title":"하루일본 45호 오사카 릴스","assignee":"ai","channel":"인스타","note":"3컷 구성, 자막 포함","priority":"보통","status":"todo","createdAt":"2026-12-11T22:10:00+09:00"}\n\n' +
+      '   · 담당자(assignee)는 직원 ID로 적습니다 — ' + memberIdList() + '\n\n' +
       '■ 4. 상태 바꾸기 (하는 중 → 사장 검수)\nPATCH ' + baseUrl() + '/tasks/{업무ID}.json\n{"status":"review","result":"릴스 1편 업로드 완료","link":"https://...","updatedAt":"2026-12-11T22:10:00+09:00"}\n\n' +
       '■ 5. 의견(코멘트) 남기기\nPOST ' + baseUrl() + '/tasks/{업무ID}/comments.json\n{"by":"' + (m ? m.name : '아이') + '","text":"자막 확인 부탁드려요","at":"2026-12-11T22:10:00+09:00"}\n\n' +
       '■ 6. 직원 목록 / 직급 바꾸기\nGET ' + baseUrl() + '/members.json\nPATCH ' + baseUrl() + '/members/{직원ID}.json\n{"rank":"teamlead"}\n\n' +
